@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi Sistema">
+<title>Mi Sistema — Jhon Morelo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0c0e;--bg2:#141416;--bg3:#1c1c20;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--text:#f0ede8;--muted:#6b6870;--muted2:#9a97a0;--accent:#c8f060;--accent2:#60d0f0;--accent3:#f0a060;--accent4:#f060a0;--uni:#3b6fd4;--work:#60c070;--free:#f0a060;--sport:#f060a0;--fh:'Syne',sans-serif;--fm:'DM Mono',monospace;--r:12px;--r2:18px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--fm);overflow:hidden}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.topbar{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:14px 18px 10px;border-bottom:1px solid var(--border)}
+.topbar-title{font-family:var(--fh);font-size:18px;font-weight:700;letter-spacing:-0.02em}
+.topbar-date{font-size:11px;color:var(--muted2)}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);display:inline-block;margin-left:6px;vertical-align:middle;transition:background .3s}
+.sync-dot.syncing{background:#f0a060;animation:pulse 1s infinite}
+.sync-dot.ok{background:#60c070}
+.sync-dot.error{background:#f06060}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.bottomnav{flex-shrink:0;display:flex;border-top:1px solid var(--border);background:var(--bg2)}
+.bnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 12px;font-size:10px;color:var(--muted);cursor:pointer;border:none;background:none;font-family:var(--fm);transition:color .2s}
+.bnav-btn.active{color:var(--accent)}
+.bnav-icon{font-size:18px}
+.view{display:none;padding:16px}
+.view.active{display:block}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:14px;margin-bottom:10px}
+.sl{font-size:10px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin:18px 0 8px}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500}
+.tag-uni{background:rgba(59,111,212,.2);color:#7aa4f5}.tag-work{background:rgba(96,192,112,.2);color:#80d090}
+.tag-client{background:rgba(96,208,240,.2);color:#80d8f8}.tag-sport{background:rgba(240,96,160,.2);color:#f090c0}
+.tag-grab{background:rgba(200,240,96,.2);color:#c8f060}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.quick-btn{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:14px;cursor:pointer;text-align:left;transition:border-color .15s,background .15s;display:flex;flex-direction:column;gap:6px}
+.quick-btn:active{background:var(--bg3)}
+.quick-btn-icon{font-size:22px}.quick-btn-n{font-family:var(--fh);font-size:22px;font-weight:800;color:var(--accent)}
+.quick-btn-l{font-size:10px;color:var(--muted2);text-transform:uppercase;letter-spacing:.08em}
+.sched-day{margin-bottom:14px}.sched-day-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.sched-day-name{font-family:var(--fh);font-size:15px;font-weight:700}.sched-day-sub{font-size:10px;color:var(--muted)}
+.sched-blocks{display:flex;flex-direction:column;gap:3px}
+.sched-block{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;position:relative}
+.sched-block-time{font-size:10px;color:var(--muted2);min-width:70px}.sched-block-label{font-size:12px;flex:1}
+.sched-block-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:2px;opacity:0;transition:opacity .2s}
+.sched-block:hover .sched-block-del{opacity:1}
+.sb-uni{background:rgba(59,111,212,.12);border-left:2px solid var(--uni)}
+.sb-work{background:rgba(96,192,112,.12);border-left:2px solid var(--work)}
+.sb-free{background:rgba(240,160,96,.12);border-left:2px solid var(--free)}
+.sb-sport{background:rgba(240,96,160,.12);border-left:2px solid var(--sport)}
+.sb-grab{background:rgba(200,240,96,.12);border-left:2px solid var(--accent)}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filter-chip{padding:5px 12px;border-radius:20px;font-size:11px;border:1px solid var(--border2);background:var(--bg3);color:var(--muted2);cursor:pointer;font-family:var(--fm);transition:all .15s}
+.filter-chip.on{border-color:var(--accent);color:var(--accent);background:rgba(200,240,96,.1)}
+.view-switch{display:flex;gap:6px;margin-bottom:12px}
+.vs-btn{padding:5px 14px;border-radius:8px;font-size:11px;border:1px solid var(--border2);background:var(--bg3);color:var(--muted2);cursor:pointer;font-family:var(--fm);transition:all .15s}
+.vs-btn.on{background:var(--bg2);border-color:var(--border2);color:var(--text)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:12px}
+.cal-hdr{font-size:10px;color:var(--muted);text-align:center;padding:4px 0}
+.cal-day{min-height:44px;border-radius:6px;padding:4px;background:var(--bg2);border:1px solid var(--border);cursor:pointer}
+.cal-day.today{border-color:var(--accent)}.cal-day.other-month{opacity:.3}
+.cal-day-num{font-size:11px;font-weight:500;color:var(--muted2);margin-bottom:2px}
+.cal-dot-row{display:flex;gap:2px;flex-wrap:wrap}.cal-dot{width:5px;height:5px;border-radius:50%}
+.task-input-row{display:flex;gap:8px;margin-bottom:12px}
+.task-input{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:10px 12px;color:var(--text);font-family:var(--fm);font-size:13px;outline:none}
+.task-input:focus{border-color:rgba(200,240,96,.4)}.task-input::placeholder{color:var(--muted)}
+.btn{background:var(--accent);color:#0a0a0a;border:none;border-radius:var(--r);padding:10px 14px;font-family:var(--fh);font-size:12px;font-weight:700;cursor:pointer;transition:opacity .2s;white-space:nowrap}
+.btn:active{opacity:.75}.btn-sm{padding:6px 10px;font-size:11px}
+.btn-ghost{background:var(--bg3);color:var(--text);border:1px solid var(--border2)}
+.btn-danger{background:rgba(240,96,96,.15);color:#f09090;border:1px solid rgba(240,96,96,.2)}
+.task-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--r);border:1px solid var(--border);background:var(--bg2);margin-bottom:6px;transition:opacity .2s}
+.task-item.done{opacity:.4}
+.task-check{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border2);flex-shrink:0;cursor:pointer;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.task-item.done .task-check{background:var(--accent);border-color:var(--accent)}
+.task-text{flex:1;font-size:13px;line-height:1.4}
+.task-item.done .task-text{text-decoration:line-through;color:var(--muted)}
+.task-meta{font-size:10px;color:var(--muted);margin-top:2px}.task-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:2px}
+.hbar-wrap{margin:6px 0 0}.hbar-label-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.hbar-label{font-size:11px;color:var(--muted2)}.hbar-pct{font-size:11px;font-weight:500}
+.hbar-track{width:100%;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.hbar-fill{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.circ-wrap{display:flex;align-items:center;gap:12px;margin:10px 0 6px}.circ-svg{flex-shrink:0}.circ-info{flex:1;min-width:0}
+.circ-pct-text{font-family:var(--fh);font-size:18px;font-weight:800}.circ-sub{font-size:10px;color:var(--muted2);margin-top:1px}
+.client-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:14px;margin-bottom:10px}
+.client-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:8px}
+.client-name{font-family:var(--fh);font-size:15px;font-weight:700}
+.client-task-item{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--border);font-size:12px;color:var(--muted2)}
+.client-task-item:first-child{border-top:none}.dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.client-pay-row{display:flex;gap:8px;margin-top:10px;align-items:stretch}
+.pay-input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:8px 10px;color:var(--text);font-family:var(--fm);font-size:12px;outline:none}
+.pay-input:focus{border-color:rgba(200,240,96,.4)}
+.earn-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:16px;margin-bottom:10px}
+.earn-big{font-family:var(--fh);font-size:30px;font-weight:800;color:var(--accent);line-height:1}
+.earn-meta-row{display:flex;gap:10px;margin:12px 0}.earn-meta{flex:1;background:var(--bg3);border-radius:var(--r);padding:10px;text-align:center}
+.earn-meta-n{font-family:var(--fh);font-size:15px;font-weight:700}.earn-meta-l{font-size:10px;color:var(--muted2);margin-top:2px}
+.pendiente-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:8px}
+.pending-tag{background:rgba(240,160,96,.2);color:#f0c080;font-size:10px;padding:2px 7px;border-radius:20px}
+.done-tag{background:rgba(96,192,112,.2);color:#80d090;font-size:10px;padding:2px 7px;border-radius:20px}
+select{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:9px 10px;color:var(--text);font-family:var(--fm);font-size:12px;outline:none;-webkit-appearance:none;width:100%}
+.grab-slot{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:14px;margin-bottom:10px}
+.grab-avail{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.grab-day-btn{padding:6px 12px;border-radius:8px;font-size:11px;border:1px solid var(--border2);background:var(--bg3);color:var(--muted2);cursor:pointer;font-family:var(--fm);transition:all .15s}
+.grab-day-btn.selected{background:rgba(96,208,240,.15);border-color:var(--accent2);color:var(--accent2)}
+.grab-day-btn:disabled{opacity:.3;cursor:not-allowed}
+.next-block{background:linear-gradient(135deg,rgba(200,240,96,.08),rgba(96,208,240,.08));border:1px solid rgba(200,240,96,.2);border-radius:var(--r2);padding:14px;margin-bottom:10px}
+.next-label{font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.next-title{font-family:var(--fh);font-size:16px;font-weight:700}.next-time{font-size:12px;color:var(--muted2);margin-top:2px}
+.reminder-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.reminder-row:last-child{border-bottom:none}
+.toggle{position:relative;width:36px;height:20px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-slider{position:absolute;inset:0;background:var(--bg3);border:1px solid var(--border2);border-radius:20px;cursor:pointer;transition:.2s}
+.toggle-slider:before{content:'';position:absolute;width:14px;height:14px;left:2px;top:2px;background:var(--muted);border-radius:50%;transition:.2s}
+.toggle input:checked+.toggle-slider{background:rgba(200,240,96,.2);border-color:var(--accent)}
+.toggle input:checked+.toggle-slider:before{transform:translateX(16px);background:var(--accent)}
+.gcal-banner{background:rgba(66,133,244,.1);border:1px solid rgba(66,133,244,.25);border-radius:var(--r2);padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.gcal-title{font-size:12px;font-weight:500;color:#7ab4f8}.gcal-sub{font-size:10px;color:var(--muted2);margin-top:2px}
+.wa-btn{display:flex;align-items:center;gap:8px;background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.25);border-radius:var(--r);padding:9px 12px;cursor:pointer;font-family:var(--fm);font-size:12px;color:#25d366;transition:opacity .2s;flex:1}
+.wa-btn:active{opacity:.75}
+.content::-webkit-scrollbar{width:3px}.content::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;align-items:flex-end}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r2) var(--r2) 0 0;padding:20px;width:100%;max-height:90vh;overflow-y:auto}
+.modal-title{font-family:var(--fh);font-size:16px;font-weight:700;margin-bottom:14px}
+.form-group{margin-bottom:12px}
+.form-label{font-size:11px;color:var(--muted2);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:.06em}
+textarea{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:10px 12px;color:var(--text);font-family:var(--fm);font-size:13px;outline:none;resize:none;min-height:70px}
+textarea:focus{border-color:rgba(200,240,96,.4)}
+.modal-actions{display:flex;gap:8px;margin-top:14px}.modal-actions .btn{flex:1;text-align:center}
+@keyframes fillBar{from{width:0}to{width:var(--w)}}
+@keyframes drawCircle{from{stroke-dashoffset:var(--full)}to{stroke-dashoffset:var(--end)}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:6px">
+    <div class="topbar-title">Jhon Morelo</div>
+    <span class="sync-dot" id="sync-dot" title="Estado de sincronización"></span>
+  </div>
+  <div class="topbar-date" id="topbar-date"></div>
+</div>
+<div class="content">
+
+  <div class="view active" id="view-inicio">
+    <div style="font-family:var(--fh);font-size:22px;font-weight:800;line-height:1.1;margin-bottom:4px" id="dash-greeting">Cargando...</div>
+    <div style="font-size:12px;color:var(--muted2);margin-bottom:14px" id="dash-day-label"></div>
+    <div class="next-block"><div class="next-label">Próximo bloque</div><div class="next-title" id="next-title">—</div><div class="next-time" id="next-time"></div></div>
+    <div class="quick-grid">
+      <button class="quick-btn" onclick="navTo('tareas')"><span class="quick-btn-icon">◈</span><span class="quick-btn-n" id="qn-tasks">0</span><span class="quick-btn-l">Tareas hoy</span></button>
+      <button class="quick-btn" onclick="navTo('grabacion')"><span class="quick-btn-icon">▶</span><span class="quick-btn-n" id="qn-pend">0</span><span class="quick-btn-l">Pendientes</span></button>
+      <button class="quick-btn" onclick="navTo('clientes')"><span class="quick-btn-icon">◉</span><span class="quick-btn-n" id="qn-clientes">0</span><span class="quick-btn-l">Clientes</span></button>
+      <button class="quick-btn" onclick="navTo('grabacion')"><span class="quick-btn-icon">📷</span><span class="quick-btn-n" id="qn-grab" style="font-size:13px">—</span><span class="quick-btn-l">Próx. grabación</span></button>
+    </div>
+    <div class="sl">Progreso hoy</div><div class="card" id="dash-task-progress"></div>
+    <div class="sl">Ganancias del mes</div><div class="card" id="dash-earn-mini"></div>
+    <div class="sl">Recordatorios</div><div id="dash-reminders"></div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="wa-btn" onclick="sendWA('resumen')">💬 Resumen del día → mi WhatsApp</button>
+      <button class="wa-btn" onclick="sendWA('jaider')">💬 Tareas a Jaider</button>
+    </div>
+  </div>
+
+  <div class="view" id="view-horario">
+    <div class="gcal-banner"><span style="font-size:20px;flex-shrink:0">📅</span><div style="flex:1"><div class="gcal-title">Google Calendar — jhnhctrmrl@gmail.com</div><div class="gcal-sub">Toca para abrir y ver eventos sincronizados</div></div><button class="btn btn-sm btn-ghost" onclick="openGCal()" style="flex-shrink:0">Abrir</button></div>
+    <div class="filter-row" id="filter-row"></div>
+    <div class="view-switch"><button class="vs-btn on" onclick="setSchedView('dia',this)">Día</button><button class="vs-btn" onclick="setSchedView('semana',this)">Semana</button><button class="vs-btn" onclick="setSchedView('mes',this)">Mes</button></div>
+    <div id="sched-dia"></div><div id="sched-semana" style="display:none"></div><div id="sched-mes" style="display:none"></div>
+    <button class="btn btn-ghost" onclick="openModal('modal-bloque')" style="width:100%;margin-top:8px">+ Agregar bloque</button>
+  </div>
+
+  <div class="view" id="view-tareas">
+    <div class="sl">Tareas de hoy</div>
+    <div class="task-input-row"><input class="task-input" id="task-input" placeholder="Nueva tarea..." onkeydown="if(event.key==='Enter')addTask()"><select id="task-client" style="width:auto;min-width:110px"><option value="">General</option></select></div>
+    <button class="btn btn-sm" onclick="addTask()" style="width:100%;margin-bottom:14px">+ Agregar tarea</button>
+    <div id="task-list-today"></div>
+    <div class="sl" style="margin-top:18px">Pendientes de otros días</div><div id="task-list-other"></div>
+  </div>
+
+  <div class="view" id="view-clientes">
+    <div class="sl">Ganancias del mes</div>
+    <div class="earn-panel">
+      <div class="earn-big" id="earn-total">$0</div>
+      <div style="font-size:11px;color:var(--muted2);margin-top:3px;margin-bottom:10px">de <span id="earn-meta-disp">$3.000.000</span> meta</div>
+      <div id="earn-global-bar"></div>
+      <div class="earn-meta-row">
+        <div class="earn-meta"><div class="earn-meta-n" id="earn-cop">$0</div><div class="earn-meta-l">COP</div></div>
+        <div class="earn-meta"><div class="earn-meta-n" id="earn-usd">$0</div><div class="earn-meta-l">USD est.</div></div>
+        <div class="earn-meta"><div class="earn-meta-n" id="earn-falta">$0</div><div class="earn-meta-l">Falta</div></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span style="font-size:11px;color:var(--muted2)">Meta:</span><input class="pay-input" type="number" id="meta-input" placeholder="3000000" style="flex:1" oninput="updateMeta(this.value)"><span style="font-size:10px;color:var(--muted)">COP</span></div>
+    </div>
+    <div class="sl">Clientes</div>
+    <button class="btn" onclick="openModal('modal-add-cliente')" style="width:100%;margin-bottom:10px">+ Añadir nuevo cliente</button>
+    <div id="client-grid"></div>
+  </div>
+
+  <div class="view" id="view-grabacion">
+    <div class="sl">Días de grabación</div><div id="grab-container"></div>
+    <div class="sl" style="margin-top:18px">Pendientes</div>
+    <button class="btn btn-ghost" onclick="openModal('modal-pendiente')" style="width:100%;margin-bottom:10px">+ Nuevo pendiente</button>
+    <div id="pendientes-list"></div>
+  </div>
+
+</div>
+<div class="bottomnav">
+  <button class="bnav-btn active" id="bnav-inicio" onclick="navTo('inicio')"><span class="bnav-icon">⬡</span>Inicio</button>
+  <button class="bnav-btn" id="bnav-horario" onclick="navTo('horario')"><span class="bnav-icon">◫</span>Horario</button>
+  <button class="bnav-btn" id="bnav-tareas" onclick="navTo('tareas')"><span class="bnav-icon">◈</span>Tareas</button>
+  <button class="bnav-btn" id="bnav-clientes" onclick="navTo('clientes')"><span class="bnav-icon">◉</span>Clientes</button>
+  <button class="bnav-btn" id="bnav-grabacion" onclick="navTo('grabacion')"><span class="bnav-icon">▶</span>Grabar</button>
+</div>
+</div>
+
+<!-- MODALES -->
+<div class="modal-overlay" id="modal-bloque" onclick="if(event.target===this)closeModal('modal-bloque')"><div class="modal">
+  <div class="modal-title">Agregar bloque</div>
+  <div class="form-group"><label class="form-label">Día</label><select id="blq-dia"><option value="0">Lunes</option><option value="1">Martes</option><option value="2">Miércoles</option><option value="3">Jueves</option><option value="4">Viernes</option><option value="5">Sábado</option><option value="6">Domingo</option></select></div>
+  <div class="form-group"><label class="form-label">Hora</label><input class="task-input" id="blq-time" placeholder="9:00–11:00" style="width:100%"></div>
+  <div class="form-group"><label class="form-label">Descripción</label><input class="task-input" id="blq-label" placeholder="Ej: Trabajo — edición videos" style="width:100%"></div>
+  <div class="form-group"><label class="form-label">Tipo</label><select id="blq-type"><option value="work">Trabajo</option><option value="uni">Universidad</option><option value="free">Libre / novia</option><option value="sport">Fútbol</option><option value="grab">Grabación</option></select></div>
+  <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('modal-bloque')">Cancelar</button><button class="btn" onclick="addBloque()">Agregar</button></div>
+</div></div>
+
+<div class="modal-overlay" id="modal-add-cliente" onclick="if(event.target===this)closeModal('modal-add-cliente')"><div class="modal">
+  <div class="modal-title">Nuevo cliente</div>
+  <div class="form-group"><label class="form-label">Nombre</label><input class="task-input" id="nc-name" placeholder="Nombre" style="width:100%"></div>
+  <div class="form-group"><label class="form-label">Tipo</label><select id="nc-type"><option>Fijo</option><option>Nuevo</option><option>Con Jaider</option><option>Por lote</option></select></div>
+  <div class="form-group"><label class="form-label">Ingreso esperado COP/mes</label><input class="task-input" type="number" id="nc-income" placeholder="500000" style="width:100%"></div>
+  <div class="form-group"><label class="form-label">Label ingreso</label><input class="task-input" id="nc-label" placeholder="$500k/mes" style="width:100%"></div>
+  <div class="form-group"><label class="form-label">WhatsApp (ej: 573001234567)</label><input class="task-input" id="nc-wa" placeholder="573001234567" style="width:100%"></div>
+  <div class="form-group"><label class="form-label">Color (hex)</label><input class="task-input" id="nc-color" placeholder="#60d0f0" style="width:100%"></div>
+  <div class="form-group"><label class="form-label">Servicios (una por línea)</label><textarea id="nc-tasks" placeholder="Edición de videos&#10;Reels mensuales"></textarea></div>
+  <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('modal-add-cliente')">Cancelar</button><button class="btn" onclick="addCliente()">Guardar</button></div>
+</div></div>
+
+<div class="modal-overlay" id="modal-edit-cliente" onclick="if(event.target===this)closeModal('modal-edit-cliente')"><div class="modal">
+  <div class="modal-title" id="edit-cliente-title">Editar cliente</div>
+  <div class="form-group"><label class="form-label">Servicios / tareas (una por línea)</label><textarea id="edit-tasks" rows="8"></textarea></div>
+  <div class="form-group"><label class="form-label">WhatsApp</label><input class="task-input" id="edit-wa" style="width:100%"></div>
+  <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('modal-edit-cliente')">Cancelar</button><button class="btn" onclick="saveEditCliente()">Guardar</button></div>
+</div></div>
+
+<div class="modal-overlay" id="modal-pendiente" onclick="if(event.target===this)closeModal('modal-pendiente')"><div class="modal">
+  <div class="modal-title">Nuevo pendiente</div>
+  <div class="form-group"><label class="form-label">Cliente</label><select id="pend-client"></select></div>
+  <div class="form-group"><label class="form-label">Descripción</label><textarea id="pend-text" placeholder="Ej: Grabar contenido semana 3..."></textarea></div>
+  <div class="form-group"><label class="form-label">Fecha</label><input class="task-input" type="date" id="pend-date" style="width:100%"></div>
+  <div class="form-group"><label class="form-label">Tipo</label><select id="pend-type"><option value="grabacion">Grabación</option><option value="entrega">Entrega</option><option value="reunion">Reunión</option><option value="otro">Otro</option></select></div>
+  <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('modal-pendiente')">Cancelar</button><button class="btn" onclick="addPendiente()">Guardar</button></div>
+</div></div>
+
+<!-- FIREBASE SDK -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getFirestore, doc, setDoc, onSnapshot, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCdbVtVVyTHI4FnKkxAG-1DYDxcopEkrT0",
+  authDomain: "mi-sistema-ebb52.firebaseapp.com",
+  projectId: "mi-sistema-ebb52",
+  storageBucket: "mi-sistema-ebb52.firebasestorage.app",
+  messagingSenderId: "397412632534",
+  appId: "1:397412632534:web:361d407071bcfd30e74677",
+  measurementId: "G-KJB846Y6GH"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const DOC_ID = 'jhon_data';
+const syncDot = document.getElementById('sync-dot');
+
+function setSyncStatus(s){
+  syncDot.className='sync-dot';
+  if(s==='syncing')syncDot.classList.add('syncing');
+  else if(s==='ok')syncDot.classList.add('ok');
+  else if(s==='error')syncDot.classList.add('error');
+}
+
+window._dbSave = async function(data){
+  setSyncStatus('syncing');
+  try{
+    await setDoc(doc(db,'sistema',DOC_ID),data);
+    setSyncStatus('ok');
+  }catch(e){
+    console.error('Save error',e);
+    setSyncStatus('error');
+    localStorage.setItem('jhon_v3_backup',JSON.stringify(data));
+  }
+};
+
+window._dbLoad = function(callback){
+  setSyncStatus('syncing');
+  onSnapshot(doc(db,'sistema',DOC_ID),(snap)=>{
+    setSyncStatus('ok');
+    if(snap.exists()){
+      callback(snap.data());
+    } else {
+      const local=localStorage.getItem('jhon_v3_backup');
+      callback(local?JSON.parse(local):null);
+    }
+  },(err)=>{
+    console.error('Load error',err);
+    setSyncStatus('error');
+    const local=localStorage.getItem('jhon_v3_backup');
+    callback(local?JSON.parse(local):null);
+  });
+};
+
+window._firebaseReady = true;
+document.dispatchEvent(new Event('firebase-ready'));
+</script>
+
+<script>
+const MY_WA='573013110372',JAIDER_WA='573154684889';
+const GCAL_URL='https://calendar.google.com/calendar/r?authuser=jhnhctrmrl@gmail.com';
+const DAYS_ES=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const MONTHS_ES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const allDays=['lun','mar','mie','jue','vie','sab','dom'];
+const dayLabels={lun:'Lunes',mar:'Martes',mie:'Miércoles',jue:'Jueves',vie:'Viernes',sab:'Sábado',dom:'Domingo'};
+
+const DEFAULT_STATE={tasks:[],pendientes:[],grabDays:{Lorenzo:['mar'],Perros_Bacanos:['jue'],Rica_Arepa:['jue'],Yanavis:[]},payments:{},metaCOP:3000000,reminders:{mañana:true,tarde:true,semanal:true},extraBlocks:[],editedBlocks:{},deletedBlocks:{}};
+let state={...DEFAULT_STATE};
+let saveTimeout=null;
+
+function save(){
+  clearTimeout(saveTimeout);
+  saveTimeout=setTimeout(()=>{
+    if(window._dbSave)window._dbSave({...state});
+    localStorage.setItem('jhon_v3_backup',JSON.stringify(state));
+  },800);
+}
+
+document.addEventListener('firebase-ready',()=>{
+  window._dbLoad((data)=>{
+    if(data){
+      state={...DEFAULT_STATE,...data};
+      state.extraBlocks=state.extraBlocks||[];
+      state.editedBlocks=state.editedBlocks||{};
+      state.deletedBlocks=state.deletedBlocks||{};
+    }
+    initApp();
+  });
+});
+setTimeout(()=>{if(!window._firebaseReady){const l=localStorage.getItem('jhon_v3_backup');if(l)state={...DEFAULT_STATE,...JSON.parse(l)};initApp();}},3000);
+
+const BASE_CLIENTES=[
+  {id:'Alejandro',name:'Alejandro',type:'Fijo',color:'#c8f060',incomeCOP:400000,incomeLabel:'$100–200 USD/sem',wa:'grupo',tasks:['Feros: carruseles + 1–5 reels/mes + historias','Arju: carruseles + 4 portadas YT + 1–2 videos/mes','Wambo: 4 portadas YT/mes','MMB (Pilates): 2–3 carruseles/semana','Awilda: mín. 10 videos/mes','Inmobiliaria: edición videos (por cerrar)','Alianza Local Tour: diseño horarios']},
+  {id:'Lorenzo',name:'Lorenzo',type:'Nuevo',color:'#f0a060',incomeCOP:800000,incomeLabel:'$800k/mes',wa:'573112291168',tasks:['Marca personal: 15–30 piezas/mes','1 video YouTube/mes','Grabar: martes 11am–2pm o lunes','Subida a Facebook (con Jaider)']},
+  {id:'Yanavis',name:'Yanavis Llamas',type:'Con Jaider',color:'#a060f0',incomeCOP:0,incomeLabel:'Variable',wa:'grupo',tasks:['Todo delegado a Jaider','Solo coordinación y supervisión']},
+  {id:'Perros_Bacanos',name:'Perros Bacanos',type:'Nuevo',color:'#f06060',incomeCOP:300000,incomeLabel:'$300k/mes',wa:'573052890703',tasks:['Videos para Instagram','Ir al local 1–2 días/semana (jue o vie)']},
+  {id:'Rica_Arepa',name:'Rica Arepa',type:'Nuevo',color:'#f0c060',incomeCOP:300000,incomeLabel:'$150k–450k/mes',wa:'573137166228',tasks:['Videos para Instagram','Ir al local 1 día/semana (jue o vie)']},
+  {id:'Hermosilla',name:'Hermosilla',type:'Por lote',color:'#60f0a0',incomeCOP:350000,incomeLabel:'$350k × 10 videos',wa:'573014501575',tasks:['10 videos por lote','Jaider edita: $35k/video']},
+];
+function getClientes(){const custom=state.customClients||[];const del=state.deletedClients||[];return[...BASE_CLIENTES.filter(c=>!del.includes(c.id)),...custom];}
+function deleteClientPermanent(id){if(!state.deletedClients)state.deletedClients=[];if(!state.deletedClients.includes(id))state.deletedClients.push(id);if(state.customClients)state.customClients=state.customClients.filter(c=>c.id!==id);save();renderClientes();}
+function addCliente(){const name=document.getElementById('nc-name').value.trim();if(!name)return;const c={id:'c_'+Date.now(),name,type:document.getElementById('nc-type').value,color:document.getElementById('nc-color').value||'#60d0f0',incomeCOP:parseFloat(document.getElementById('nc-income').value)||0,incomeLabel:document.getElementById('nc-label').value||'Variable',wa:document.getElementById('nc-wa').value.trim()||'',tasks:document.getElementById('nc-tasks').value.split('\n').filter(t=>t.trim())};if(!state.customClients)state.customClients=[];state.customClients.push(c);save();closeModal('modal-add-cliente');document.getElementById('nc-name').value='';document.getElementById('nc-tasks').value='';renderClientes();populateClientSelects();}
+let editingClientId=null;
+function openEditCliente(id){editingClientId=id;const c=getClientes().find(x=>x.id===id);if(!c)return;document.getElementById('edit-cliente-title').textContent='Editar: '+c.name;const ovr=(state.clientOverrides||{})[id]||{};document.getElementById('edit-tasks').value=(ovr.tasks||c.tasks).join('\n');document.getElementById('edit-wa').value=ovr.wa||c.wa||'';openModal('modal-edit-cliente');}
+function saveEditCliente(){const tasks=document.getElementById('edit-tasks').value.split('\n').filter(t=>t.trim());const wa=document.getElementById('edit-wa').value.trim();if(!state.clientOverrides)state.clientOverrides={};state.clientOverrides[editingClientId]={tasks,wa};if(state.customClients){const i=state.customClients.findIndex(c=>c.id===editingClientId);if(i>=0){state.customClients[i].tasks=tasks;state.customClients[i].wa=wa;}}save();closeModal('modal-edit-cliente');renderClientes();}
+
+const BASE_HORARIO=[
+  {dia:'Lunes',sub:'Día de potencia — sin clases',bloques:[{time:'8:00–12:00',label:'Trabajo — Producción pesada (Alejandro, carruseles, edición)',type:'work'},{time:'12:00–1:00',label:'Almuerzo y recarga',type:'free'},{time:'1:00–3:00',label:'Trabajo — Entregas, clientes, revisiones',type:'work'},{time:'3:00–5:00',label:'Trabajo — Lorenzo / Hermosilla / Variable',type:'work'},{time:'5:00+',label:'Libre / novia',type:'free'}]},
+  {dia:'Martes',sub:'Universidad mañana · Fútbol noche',bloques:[{time:'7:00–8:30',label:'Contabilidad IV',type:'uni'},{time:'8:30–10:45',label:'Legislación Tributaria',type:'uni'},{time:'11:00–1:00',label:'Trabajo / Grabación Lorenzo (opc. 11–2pm)',type:'work'},{time:'1:00–3:00',label:'Trabajo — Entregas urgentes',type:'work'},{time:'3:00–8:00',label:'Descanso / novia',type:'free'},{time:'8:00–10:00',label:'Fútbol',type:'sport'}]},
+  {dia:'Miércoles',sub:'Día partido — clases mañana y noche',bloques:[{time:'8:30–2:15',label:'Universidad',type:'uni'},{time:'2:30–4:30',label:'Trabajo — MMB carruseles / revisiones',type:'work'},{time:'4:30–8:00',label:'Descanso / novia',type:'free'},{time:'8:15–9:30',label:'Clase nocturna',type:'uni'}]},
+  {dia:'Jueves',sub:'Fútbol mañana · tarde productiva',bloques:[{time:'7:00–8:00',label:'Fútbol (universidad)',type:'sport'},{time:'9:15–10:45',label:'Clase (universidad)',type:'uni'},{time:'11:00–1:00',label:'Trabajo — Alejandro submarcas / portadas YT',type:'work'},{time:'1:00–2:00',label:'Almuerzo',type:'free'},{time:'2:00–4:00',label:'Trabajo — Perros Bacanos / Rica Arepa / grabación',type:'work'},{time:'4:00+',label:'Libre / novia',type:'free'}]},
+  {dia:'Viernes',sub:'Clase corta · cierre de semana',bloques:[{time:'7:45–10:00',label:'Clase (universidad)',type:'uni'},{time:'10:15–12:15',label:'Trabajo — Revisión semanal, entregas, admin',type:'work'},{time:'12:15+',label:'Tarde libre',type:'free'}]},
+  {dia:'Sábado',sub:'Fútbol mañana · novia tarde',bloques:[{time:'7:00–8:00',label:'Fútbol (universidad)',type:'sport'},{time:'8:00–12:00',label:'Buffer — imprevistos',type:'work'},{time:'12:00+',label:'Novia / descanso',type:'free'}]},
+  {dia:'Domingo',sub:'Descanso + planificación',bloques:[{time:'Todo el día',label:'Descanso, novia, salir',type:'free'},{time:'Noche',label:'Revisar semana que viene (15 min)',type:'work'}]},
+];
+function getHorario(){const ovr=state.editedBlocks||{},del=state.deletedBlocks||{},extra=state.extraBlocks||[];return BASE_HORARIO.map((d,di)=>({...d,bloques:[...d.bloques.map((b,bi)=>del[di+'-'+bi]?null:(ovr[di+'-'+bi]?{...b,...ovr[di+'-'+bi]}:b)).filter(Boolean),...extra.filter(e=>e.diaIdx===di)]}));}
+
+function getNow(){return new Date()}
+function todayKey(){const n=getNow();return`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`}
+function monthKey(){const n=getNow();return`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`}
+
+function navTo(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.bnav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  const nb=document.getElementById('bnav-'+id);if(nb)nb.classList.add('active');
+  document.querySelector('.content').scrollTop=0;
+  if(id==='inicio')renderDash();
+  if(id==='horario'){renderHorario();renderFilters();}
+  if(id==='tareas')renderTareas();
+  if(id==='clientes')renderClientes();
+  if(id==='grabacion')renderGrabacion();
+}
+
+function circleProgress(pct,color,size=60){const r=22,cx=size/2,cy=size/2,circ=2*Math.PI*r,offset=circ-(pct/100)*circ;return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="circ-svg"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${circ}" style="animation:drawCircle .9s .1s cubic-bezier(.4,0,.2,1) forwards;--full:${circ};--end:${offset};transform:rotate(-90deg);transform-origin:${cx}px ${cy}px"/><text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" style="font-family:var(--fh);font-size:11px;font-weight:700;fill:${color}">${Math.round(pct)}%</text></svg>`;}
+function hBar(pct,color,label,right){const w=Math.min(100,Math.round(pct));return`<div class="hbar-wrap"><div class="hbar-label-row"><span class="hbar-label">${label}</span><span class="hbar-pct" style="color:${color}">${right}</span></div><div class="hbar-track"><div class="hbar-fill" style="--w:${w}%;width:0;background:${color};animation:fillBar .9s .2s cubic-bezier(.4,0,.2,1) forwards"></div></div></div>`;}
+
+function getPayments(cid){const mk=monthKey();if(!state.payments)state.payments={};if(!state.payments[cid])state.payments[cid]={};if(!state.payments[cid][mk])state.payments[cid][mk]=[];return state.payments[cid][mk];}
+function addPayment(cid){const inp=document.getElementById('pay-'+cid),val=parseFloat(inp.value);if(!val||val<=0)return;getPayments(cid).push(val);inp.value='';save();renderClientes();}
+function totalPaidCOP(){const mk=monthKey();let t=0;Object.keys(state.payments||{}).forEach(cid=>{if(state.payments[cid][mk])state.payments[cid][mk].forEach(v=>t+=v)});return t;}
+function clientPaidCOP(cid){return getPayments(cid).reduce((a,b)=>a+b,0)}
+function fmtCOP(n){return new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n)}
+function updateMeta(v){const n=parseFloat(v);if(n>0){state.metaCOP=n;save();}}
+
+function renderDash(){
+  const now=getNow(),h=now.getHours();
+  document.getElementById('dash-greeting').textContent=(h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches')+', Jhon';
+  document.getElementById('dash-day-label').textContent=`${DAYS_ES[now.getDay()]}, ${now.getDate()} de ${MONTHS_ES[now.getMonth()]}`;
+  document.getElementById('topbar-date').textContent=now.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'short'});
+  const dmap=[6,0,1,2,3,4,5],dh=getHorario()[dmap[now.getDay()]];
+  if(dh){const ub=dh.bloques.find(b=>{const t=b.time.split('–')[0].replace('+','').trim(),p=t.split(':').map(Number);return(p[0]*60+(p[1]||0))>(h*60+now.getMinutes())});document.getElementById('next-title').textContent=ub?ub.label:'Fin de bloques del día';document.getElementById('next-time').textContent=ub?ub.time:'Descansa y disfruta';}
+  const tt=state.tasks.filter(t=>t.date===todayKey());
+  document.getElementById('qn-tasks').textContent=tt.length;
+  document.getElementById('qn-pend').textContent=(state.pendientes||[]).filter(p=>!p.done).length;
+  document.getElementById('qn-clientes').textContent=getClientes().length;
+  const ng=(state.pendientes||[]).filter(p=>p.type==='grabacion'&&!p.done&&p.date>=todayKey()).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  document.getElementById('qn-grab').textContent=ng?new Date(ng.date+'T12:00').toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'}):'Sin agendar';
+  const done=tt.filter(t=>t.done).length,total=tt.length,pct=total?Math.round(done/total*100):0;
+  document.getElementById('dash-task-progress').innerHTML=`<div style="display:flex;align-items:center;gap:14px">${circleProgress(pct,'#c8f060',64)}<div style="flex:1;min-width:0"><div style="font-family:var(--fh);font-size:14px;font-weight:700">${done}/${total} tareas completadas</div>${hBar(pct,'#c8f060','Hoy',pct+'%')}${!total?'<div style="font-size:11px;color:var(--muted);margin-top:4px">Ve a Tareas y agrega las de hoy</div>':''}</div></div>`;
+  const totalCOP=totalPaidCOP(),meta=state.metaCOP||3000000,gpct=Math.min(100,totalCOP/meta*100);
+  document.getElementById('dash-earn-mini').innerHTML=`<div style="display:flex;align-items:center;gap:14px">${circleProgress(gpct,'#c8f060',64)}<div style="flex:1;min-width:0"><div style="font-family:var(--fh);font-size:14px;font-weight:700">${fmtCOP(totalCOP)}</div><div style="font-size:11px;color:var(--muted2)">de ${fmtCOP(meta)} · ${Math.round(gpct)}%</div>${hBar(gpct,'#c8f060','Meta mensual',Math.round(gpct)+'%')}</div></div>`;
+  const rems=[{id:'mañana',name:'Inicio bloque trabajo',time:'8:00 AM'},{id:'tarde',name:'Bloque tarde',time:'3:00 PM'},{id:'semanal',name:'Revisión semanal',time:'Vie 10:00 AM'}];
+  document.getElementById('dash-reminders').innerHTML=rems.map(r=>`<div class="reminder-row"><div><div style="font-size:13px">${r.name}</div><div style="font-size:11px;color:var(--muted2)">${r.time}</div></div><label class="toggle"><input type="checkbox" ${(state.reminders||{})[r.id]?'checked':''} onchange="state.reminders['${r.id}']=this.checked;save()"><span class="toggle-slider"></span></label></div>`).join('');
+}
+
+let schedView='dia',activeFilter='all';
+const FILTERS=[{id:'all',label:'Todo',types:['work','uni','free','sport','grab']},{id:'trabajo',label:'Trabajo',types:['work']},{id:'universidad',label:'Universidad',types:['uni']},{id:'novia',label:'Libre / novia',types:['free']},{id:'futbol',label:'Fútbol',types:['sport']},{id:'grabacion',label:'Grabación',types:['grab']}];
+function renderFilters(){document.getElementById('filter-row').innerHTML=FILTERS.map(f=>`<button class="filter-chip ${activeFilter===f.id?'on':''}" onclick="setFilter('${f.id}')">${f.label}</button>`).join('');}
+function setFilter(id){activeFilter=id;renderFilters();renderSchedActive()}
+function setSchedView(v,btn){schedView=v;document.querySelectorAll('.vs-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderSchedActive();}
+function renderSchedActive(){document.getElementById('sched-dia').style.display=schedView==='dia'?'block':'none';document.getElementById('sched-semana').style.display=schedView==='semana'?'block':'none';document.getElementById('sched-mes').style.display=schedView==='mes'?'block':'none';if(schedView==='dia')renderSchedDia();else if(schedView==='semana')renderSchedSemana();else renderSchedMes();}
+function filterBloques(b){if(activeFilter==='all')return b;const f=FILTERS.find(x=>x.id===activeFilter);return b.filter(bl=>f&&f.types.includes(bl.type));}
+function blockHTML(b,di,bi){return`<div class="sched-block sb-${b.type}"><div class="sched-block-time">${b.time}</div><div class="sched-block-label">${b.label}</div><button class="sched-block-del" onclick="deleteBloque(${di},${bi})">×</button></div>`;}
+function renderSchedDia(){const now=getNow(),dmap=[6,0,1,2,3,4,5],ti=dmap[now.getDay()],h=getHorario(),d=h[ti],fb=filterBloques(d.bloques);document.getElementById('sched-dia').innerHTML=`<div class="sched-day card"><div class="sched-day-head"><div class="sched-day-name">${d.dia} <span style="font-size:11px;background:rgba(200,240,96,.15);color:var(--accent);padding:2px 8px;border-radius:20px;font-weight:400">Hoy</span></div><div class="sched-day-sub">${d.sub}</div></div><div class="sched-blocks">${fb.length?fb.map((b,bi)=>blockHTML(b,ti,bi)).join(''):'<div style="font-size:12px;color:var(--muted);padding:6px 0">Sin bloques para este filtro</div>'}</div></div>`;}
+function renderSchedSemana(){document.getElementById('sched-semana').innerHTML=getHorario().map((d,di)=>{const fb=filterBloques(d.bloques);return`<div class="sched-day card"><div class="sched-day-head"><div class="sched-day-name">${d.dia}</div><div class="sched-day-sub">${d.sub}</div></div><div class="sched-blocks">${fb.length?fb.map((b,bi)=>blockHTML(b,di,bi)).join(''):'<div style="font-size:12px;color:var(--muted);padding:6px 0">Sin bloques</div>'}</div></div>`;}).join('');}
+function renderSchedMes(){const now=getNow(),y=now.getFullYear(),m=now.getMonth(),fd=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),dn=['Do','Lu','Ma','Mi','Ju','Vi','Sa'];let c='';for(let i=0;i<fd;i++)c+=`<div class="cal-day other-month"></div>`;for(let d=1;d<=dim;d++){const dow=new Date(y,m,d).getDay(),dmap=[6,0,1,2,3,4,5],hi=dmap[dow],bl=getHorario()[hi].bloques,it=d===now.getDate(),dots=bl.slice(0,4).map(b=>`<div class="cal-dot" style="background:${b.type==='work'?'#60c070':b.type==='uni'?'#3b6fd4':b.type==='sport'?'#f060a0':b.type==='grab'?'#c8f060':'#f0a060'}"></div>`).join('');c+=`<div class="cal-day ${it?'today':''}"><div class="cal-day-num" style="${it?'color:var(--accent);font-weight:700':''}">${d}</div><div class="cal-dot-row">${dots}</div></div>`;}document.getElementById('sched-mes').innerHTML=`<div style="font-family:var(--fh);font-size:15px;font-weight:700;margin-bottom:8px">${MONTHS_ES[m].charAt(0).toUpperCase()+MONTHS_ES[m].slice(1)} ${y}</div><div class="cal-grid">${dn.map(n=>`<div class="cal-hdr">${n}</div>`).join('')}${c}</div>`;}
+function renderHorario(){renderFilters();renderSchedActive();}
+function addBloque(){const di=parseInt(document.getElementById('blq-dia').value),time=document.getElementById('blq-time').value.trim(),label=document.getElementById('blq-label').value.trim(),type=document.getElementById('blq-type').value;if(!time||!label)return;if(!state.extraBlocks)state.extraBlocks=[];state.extraBlocks.push({diaIdx:di,time,label,type});save();closeModal('modal-bloque');renderHorario();}
+function deleteBloque(di,bi){if(!state.deletedBlocks)state.deletedBlocks={};state.deletedBlocks[di+'-'+bi]=true;save();renderHorario();}
+function openGCal(){window.open(GCAL_URL,'_blank')}
+
+function populateClientSelects(){const cl=getClientes();const opts=`<option value="">General</option>`+cl.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')+`<option value="Jaider">→ Jaider</option>`;['task-client','pend-client'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts;});}
+function addTask(){const inp=document.getElementById('task-input'),client=document.getElementById('task-client').value,text=inp.value.trim();if(!text)return;if(!state.tasks)state.tasks=[];state.tasks.push({id:Date.now(),text,client,date:todayKey(),done:false});inp.value='';save();renderTareas();}
+function toggleTask(id){const t=(state.tasks||[]).find(t=>t.id===id);if(t){t.done=!t.done;save();renderTareas();}}
+function deleteTask(id){state.tasks=(state.tasks||[]).filter(t=>t.id!==id);save();renderTareas();}
+function renderTareas(){const today=todayKey(),tt=(state.tasks||[]).filter(t=>t.date===today),ot=(state.tasks||[]).filter(t=>t.date!==today&&!t.done);function th(t){return`<div class="task-item ${t.done?'done':''}"><div class="task-check" onclick="toggleTask(${t.id})">${t.done?'<span style="font-size:10px;color:#0a0a0a">✓</span>':''}</div><div style="flex:1;min-width:0"><div class="task-text">${t.text}</div>${t.client?`<div class="task-meta"><span class="tag tag-client">${t.client}</span></div>`:''}</div><button class="task-del" onclick="deleteTask(${t.id})">×</button></div>`}document.getElementById('task-list-today').innerHTML=tt.length?tt.map(th).join(''):'<div style="font-size:12px;color:var(--muted);padding:10px 0">Sin tareas para hoy</div>';document.getElementById('task-list-other').innerHTML=ot.length?ot.map(t=>`<div style="font-size:10px;color:var(--muted);margin-bottom:2px">${t.date}</div>`+th(t)).join(''):'<div style="font-size:12px;color:var(--muted);padding:6px 0">Sin pendientes</div>';}
+
+function renderClientes(){
+  const clientes=getClientes(),meta=state.metaCOP||3000000,totalCOP=totalPaidCOP(),gpct=Math.min(100,totalCOP/meta*100);
+  document.getElementById('earn-total').textContent=fmtCOP(totalCOP);document.getElementById('earn-meta-disp').textContent=fmtCOP(meta);document.getElementById('earn-cop').textContent=fmtCOP(totalCOP);document.getElementById('earn-usd').textContent='~$'+Math.round(totalCOP/4200)+' USD';document.getElementById('earn-falta').textContent=fmtCOP(Math.max(0,meta-totalCOP));document.getElementById('meta-input').placeholder=meta;
+  document.getElementById('earn-global-bar').innerHTML=`<div style="display:flex;align-items:center;gap:12px;margin:10px 0">${circleProgress(gpct,'#c8f060',72)}<div style="flex:1;min-width:0"><div style="font-family:var(--fh);font-size:13px;font-weight:700;margin-bottom:4px">${Math.round(gpct)}% de la meta</div>${hBar(gpct,'#c8f060','Meta del mes',fmtCOP(totalCOP))}</div></div>`;
+  const ovr=state.clientOverrides||{};
+  const typeTag=t=>t==='Fijo'?'tag-work':t==='Con Jaider'?'tag-sport':'tag-client';
+  document.getElementById('client-grid').innerHTML=clientes.map(c=>{const co=ovr[c.id]||{},ct={...c,...co};const paid=clientPaidCOP(c.id),exp=c.incomeCOP,pct=exp>0?Math.min(100,paid/exp*100):paid>0?100:0;const isGroup=ct.wa==='grupo'||!ct.wa;const waBtn=isGroup?`<button class="wa-btn btn-sm" onclick="sendWACliente('${c.id}','grupo')" style="flex:1;padding:6px 10px;font-size:11px;margin-top:0">💬 Copiar msg grupo</button>`:`<button class="wa-btn btn-sm" onclick="sendWACliente('${c.id}','direct')" style="flex:1;padding:6px 10px;font-size:11px;margin-top:0">💬 WhatsApp</button>`;const payments=getPayments(c.id);return`<div class="client-card"><div class="client-header"><div><div class="client-name" style="color:${c.color}">${c.name}</div><span class="tag ${typeTag(c.type)}" style="margin-top:4px;display:inline-block">${c.type} · ${c.incomeLabel}</span></div><div style="display:flex;gap:6px;flex-shrink:0"><button class="btn btn-sm btn-ghost" onclick="openEditCliente('${c.id}')">✏️</button><button class="btn btn-sm btn-danger" onclick="if(confirm('¿Eliminar ${c.name}?'))deleteClientPermanent('${c.id}')">×</button></div></div><div class="circ-wrap">${circleProgress(pct,c.color,56)}<div class="circ-info"><div class="circ-pct-text" style="color:${c.color}">${fmtCOP(paid)}</div><div class="circ-sub">${exp>0?'de '+fmtCOP(exp)+' esperado':'Sin meta fija'}</div>${hBar(pct,c.color,'Cobrado',Math.round(pct)+'%')}</div></div><div class="client-pay-row"><input class="pay-input" type="number" id="pay-${c.id}" placeholder="Registrar pago COP..."><button class="btn btn-sm" onclick="addPayment('${c.id}')">+ Pago</button></div>${payments.length?`<div style="font-size:10px;color:var(--muted);margin-top:6px">Pagos: ${payments.map(p=>fmtCOP(p)).join(' · ')}</div>`:''}<div style="display:flex;gap:6px;margin-top:8px">${waBtn}</div><div class="client-tasks" style="margin-top:10px">${ct.tasks.map(t=>`<div class="client-task-item"><div class="dot" style="background:${c.color}"></div>${t}</div>`).join('')}</div></div>`;}).join('');
+  populateClientSelects();
+}
+
+const grabClientes=[{id:'Lorenzo',name:'Lorenzo',note:'Lunes o martes 11–2pm',blocked:['mie']},{id:'Perros_Bacanos',name:'Perros Bacanos',note:'Ir al local jue o vie',blocked:['lun','mar','mie']},{id:'Rica_Arepa',name:'Rica Arepa',note:'Ir al local jue o vie',blocked:['lun','mar','mie']},{id:'Yanavis',name:'Yanavis Llamas',note:'Marzo ya grabado — reanudar abril',blocked:[]}];
+function renderGrabacion(){document.getElementById('grab-container').innerHTML=grabClientes.map(c=>{const sel=(state.grabDays||{})[c.id]||[];return`<div class="grab-slot"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><div style="font-family:var(--fh);font-size:14px;font-weight:700">${c.name}</div><div style="font-size:11px;color:var(--muted2)">${sel.length?sel.map(d=>dayLabels[d]).join(', '):'Sin día fijo'}</div></div><div style="font-size:11px;color:var(--muted);margin-bottom:6px">${c.note}</div><div class="grab-avail">${allDays.map(d=>{const ib=c.blocked.includes(d),is=sel.includes(d);return`<button class="grab-day-btn ${is?'selected':''}" ${ib?'disabled':''} onclick="toggleGrabDay('${c.id}','${d}')">${dayLabels[d]}</button>`;}).join('')}</div></div>`;}).join('');renderPendientes();}
+function toggleGrabDay(cid,day){if(!state.grabDays)state.grabDays={};if(!state.grabDays[cid])state.grabDays[cid]=[];const i=state.grabDays[cid].indexOf(day);if(i>=0)state.grabDays[cid].splice(i,1);else state.grabDays[cid].push(day);save();renderGrabacion();}
+
+function openModal(id){document.getElementById(id).classList.add('open');const pd=document.getElementById('pend-date');if(pd)pd.value=todayKey();populateClientSelects();}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function addPendiente(){const client=document.getElementById('pend-client').value,text=document.getElementById('pend-text').value.trim(),date=document.getElementById('pend-date').value,type=document.getElementById('pend-type').value;if(!text||!date)return;if(!state.pendientes)state.pendientes=[];state.pendientes.push({id:Date.now(),client,text,date,type,done:false});document.getElementById('pend-text').value='';save();closeModal('modal-pendiente');renderGrabacion();}
+function donePendiente(id){const p=(state.pendientes||[]).find(p=>p.id===id);if(p){p.done=true;save();renderGrabacion();}}
+function deletePendiente(id){state.pendientes=(state.pendientes||[]).filter(p=>p.id!==id);save();renderGrabacion();}
+function renderPendientes(){const list=(state.pendientes||[]).sort((a,b)=>a.date.localeCompare(b.date));const tl={grabacion:'📷 Grabación',entrega:'📦 Entrega',reunion:'📞 Llamada',otro:'📌 Otro'};document.getElementById('pendientes-list').innerHTML=list.length?list.map(p=>`<div class="pendiente-item" style="opacity:${p.done?.5:1}"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><span style="font-size:10px;color:var(--muted2);text-transform:uppercase;letter-spacing:.08em">${p.client}</span><span class="${p.done?'done-tag':'pending-tag'}">${p.done?'✓ Listo':tl[p.type]||p.type}</span></div><div style="font-size:13px;margin-bottom:6px">${p.text}</div><div style="font-size:11px;color:var(--accent3)">${new Date(p.date+'T12:00').toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})}</div>${!p.done?`<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn btn-sm btn-ghost" onclick="donePendiente(${p.id})">✓ Listo</button><button class="btn btn-sm btn-danger" onclick="deletePendiente(${p.id})">Eliminar</button><button class="wa-btn" onclick="sendWAPendiente(${p.id})" style="flex:1;padding:6px 10px;font-size:11px;margin-top:0">💬 WA</button></div>`:`<button class="btn btn-sm btn-danger" onclick="deletePendiente(${p.id})" style="margin-top:6px">Eliminar</button>`}</div>`).join(''):'<div style="font-size:12px;color:var(--muted);padding:10px 0">Sin pendientes agendados</div>';}
+
+function getWANum(cid){const c=getClientes().find(x=>x.id===cid);const ovr=(state.clientOverrides||{})[cid]||{};const wa=ovr.wa||c?.wa;return wa&&wa!=='grupo'?wa:null;}
+function openWA(num,msg){if(num)window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`,'_blank');else navigator.clipboard.writeText(msg).then(()=>alert('Mensaje copiado. Pégalo en el grupo de WhatsApp.')).catch(()=>alert(msg));}
+function sendWA(type){const now=getNow(),tt=(state.tasks||[]).filter(t=>t.date===todayKey()),np=(state.pendientes||[]).filter(p=>!p.done&&p.date>=todayKey()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);if(type==='resumen'){let msg=`📅 *Resumen del día — ${DAYS_ES[now.getDay()]} ${now.getDate()}/${now.getMonth()+1}*\n\n`;const pend=tt.filter(t=>!t.done);if(pend.length)msg+=`*Tareas pendientes:*\n`+pend.map(t=>`• ${t.text}${t.client?' ('+t.client+')':''}`).join('\n')+'\n\n';if(np.length)msg+=`*Próximos pendientes:*\n`+np.map(p=>`• ${p.client}: ${p.text} (${p.date})`).join('\n')+'\n\n';const total=totalPaidCOP(),meta=state.metaCOP||3000000;msg+=`💰 *Ganancias del mes:* ${fmtCOP(total)} / ${fmtCOP(meta)} (${Math.round(total/meta*100)}%)`;window.open(`https://wa.me/${MY_WA}?text=${encodeURIComponent(msg)}`,'_blank');}else if(type==='jaider'){const all=(state.tasks||[]).filter(t=>!t.done&&(t.client==='Jaider'||t.client==='Yanavis'));const done=(state.tasks||[]).filter(t=>t.done&&(t.client==='Jaider'||t.client==='Yanavis'));let msg=`🎬 *Tareas para Jaider — ${now.getDate()}/${now.getMonth()+1}*\n\n`;if(all.length)msg+=`*Pendientes:*\n`+all.map(t=>`• ${t.text}`).join('\n')+'\n\n';if(done.length)msg+=`*Completadas:*\n`+done.map(t=>`✓ ${t.text}`).join('\n');if(!all.length&&!done.length)msg+='Sin tareas para Jaider.';openWA(JAIDER_WA,msg);}}
+function sendWACliente(cid,mode){const c=getClientes().find(x=>x.id===cid);if(!c)return;const tasks=(state.tasks||[]).filter(t=>t.client===cid||t.client===c.name);const done=tasks.filter(t=>t.done),pending=tasks.filter(t=>!t.done);const pends=(state.pendientes||[]).filter(p=>p.client===c.name||p.client===cid);let msg=`📋 *Actualización — ${c.name}*\n${new Date().toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})}\n\n`;if(done.length)msg+=`✅ *Listo:*\n`+done.map(t=>`• ${t.text}`).join('\n')+'\n\n';if(pending.length)msg+=`⏳ *Pendiente:*\n`+pending.map(t=>`• ${t.text}`).join('\n')+'\n\n';const up=pends.filter(p=>!p.done).slice(0,3);if(up.length)msg+=`📅 *Próximos:*\n`+up.map(p=>`• ${p.text} (${p.date})`).join('\n');if(!done.length&&!pending.length&&!up.length)msg+='Todo al día.';if(mode==='direct'&&getWANum(cid))window.open(`https://wa.me/${getWANum(cid)}?text=${encodeURIComponent(msg)}`,'_blank');else navigator.clipboard.writeText(msg).then(()=>alert(`Mensaje de ${c.name} copiado. Pégalo en el grupo.`)).catch(()=>alert(msg));}
+function sendWAPendiente(pid){const p=(state.pendientes||[]).find(x=>x.id===pid);if(!p)return;const c=getClientes().find(x=>x.name===p.client||x.id===p.client);const msg=`📌 *${p.client}*\n${p.text}\nFecha: ${new Date(p.date+'T12:00').toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})}`;openWA(c?getWANum(c.id):null,msg);}
+
+function initApp(){populateClientSelects();renderDash();renderHorario();setInterval(()=>{document.getElementById('topbar-date').textContent=getNow().toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'short'})},60000);}
+</script>
+</body>
+</html>
